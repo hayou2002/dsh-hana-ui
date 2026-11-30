@@ -243,7 +243,7 @@ window.__ModuleLoader__.load({
       numBox: { display: 'flex', alignItems: 'center', gap: 6, height: 32, width: 104, boxSizing: 'border-box', padding: '0 10px', borderRadius: 'var(--dsw-radius-md, 10px)', border: '1px solid var(--dsw-alias-border-l2)', background: 'var(--dsw-alias-bg-layer-1)' },
       numBoxPending: { borderColor: 'var(--dsw-alias-state-business-primary)' },
       numInput: { flex: '1 1 auto', width: '100%', minWidth: 0, border: 'none', outline: 'none', background: 'transparent', color: 'var(--dsw-alias-label-primary)', fontSize: 13, textAlign: 'right', fontVariantNumeric: 'tabular-nums', fontFamily: 'inherit' },
-      numUnit: { flex: '0 0 auto', fontSize: 12, color: 'var(--dsw-alias-label-tertiary)' },
+      numUnit: { flex: '0 0 auto', width: 18, textAlign: 'right', fontSize: 12, color: 'var(--dsw-alias-label-tertiary)' },
       btns: { display: 'flex', gap: 6, width: 210 }, btn: { flex: '1 1 0', textAlign: 'center', boxSizing: 'border-box', background: 'var(--dsw-alias-bg-layer-1)', color: 'var(--dsw-alias-label-primary)', border: '1px solid var(--dsw-alias-border-l2)', borderRadius: 'var(--dsw-radius-md, 10px)', padding: '6px 10px', fontSize: 12, cursor: 'pointer', fontFamily: 'inherit' },
       fileLabel: { flex: '1 1 0', textAlign: 'center', boxSizing: 'border-box', background: 'var(--dsw-alias-bg-layer-1)', color: 'var(--dsw-alias-label-primary)', border: '1px solid var(--dsw-alias-border-l2)', borderRadius: 'var(--dsw-radius-md, 10px)', padding: '6px 10px', fontSize: 12, cursor: 'pointer' },
       fontRow: { display: 'flex', alignItems: 'flex-start', gap: 16, justifyContent: 'space-between', minHeight: 60, padding: '10px 0', borderTop: '1px solid var(--dsw-alias-border-l1)' }, fontRowText: { display: 'flex', flexDirection: 'column', gap: 3, minWidth: 0, paddingTop: 4 }, fontRowControl: { display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 6 },
@@ -280,7 +280,7 @@ window.__ModuleLoader__.load({
         h('div', { style: S.numWrap, title: pending ? t('pendingApply') : undefined },
           h('div', { style: Object.assign({}, S.numBox, pending ? S.numBoxPending : null) },
             h('input', { type: 'number', inputMode: 'decimal', style: S.numInput, value: local, min: props.min, max: props.max, step: props.step || 1, placeholder: props.zeroIsFollow ? t('followShort') : '', onChange: onChange, onBlur: onBlur, onKeyDown: onKeyDown }),
-            props.unit ? h('span', { style: S.numUnit }, props.unit) : null)))
+            h('span', { style: S.numUnit }, props.unit || ''))))
     }
 
     function DebouncedTextarea(props) {
