@@ -240,7 +240,7 @@ window.__ModuleLoader__.load({
       themeName: { fontSize: 12, color: 'var(--dsw-alias-label-primary)', fontWeight: 500 }, themeMode: { fontSize: 11, color: 'var(--dsw-alias-label-tertiary)' },
       select: { width: 210, boxSizing: 'border-box', background: 'var(--dsw-alias-bg-layer-1)', color: 'var(--dsw-alias-label-primary)', border: '1px solid var(--dsw-alias-border-l2)', borderRadius: 'var(--dsw-radius-md, 10px)', padding: '6px 10px', fontSize: 13, fontFamily: 'inherit', cursor: 'pointer' },
       numWrap: { display: 'flex', alignItems: 'center', justifyContent: 'flex-end' },
-      numBox: { display: 'flex', alignItems: 'center', gap: 6, height: 32, width: 146, boxSizing: 'border-box', padding: '0 10px', borderRadius: 'var(--dsw-radius-md, 10px)', border: '1px solid var(--dsw-alias-border-l2)', background: 'var(--dsw-alias-bg-layer-1)' },
+      numBox: { display: 'flex', alignItems: 'center', gap: 6, height: 32, width: 104, boxSizing: 'border-box', padding: '0 10px', borderRadius: 'var(--dsw-radius-md, 10px)', border: '1px solid var(--dsw-alias-border-l2)', background: 'var(--dsw-alias-bg-layer-1)' },
       numBoxPending: { borderColor: 'var(--dsw-alias-state-business-primary)' },
       numInput: { flex: '1 1 auto', width: '100%', minWidth: 0, border: 'none', outline: 'none', background: 'transparent', color: 'var(--dsw-alias-label-primary)', fontSize: 13, textAlign: 'right', fontVariantNumeric: 'tabular-nums', fontFamily: 'inherit' },
       numUnit: { flex: '0 0 auto', fontSize: 12, color: 'var(--dsw-alias-label-tertiary)' },
