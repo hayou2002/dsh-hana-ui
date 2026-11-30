@@ -230,6 +230,7 @@ window.__ModuleLoader__.load({
       group: { display: 'flex', flexDirection: 'column', gap: 8 }, groupLabel: { fontSize: 13, fontWeight: 600, color: 'var(--dsw-alias-label-secondary)' },
       card: { border: '1px solid var(--dsw-alias-border-l2)', background: 'var(--dsw-alias-settings-card-fill, var(--dsw-alias-bg-layer-2))', borderRadius: 'var(--dsw-radius-lg, 12px)', padding: '4px 16px', display: 'flex', flexDirection: 'column' },
       row: { display: 'flex', alignItems: 'center', gap: 16, justifyContent: 'space-between', minHeight: 60, padding: '10px 0', borderTop: '1px solid var(--dsw-alias-border-l1)' },
+      rowControl: { display: 'flex', justifyContent: 'flex-end', alignItems: 'center', flex: '0 0 auto', marginLeft: 'auto' },
       rowFirst: { borderTop: 'none' },
       rowText: { display: 'flex', flexDirection: 'column', gap: 3, minWidth: 0 }, rowTitle: { fontSize: 13, fontWeight: 500, color: 'var(--dsw-alias-label-primary)' }, rowHint: { fontSize: 12, color: 'var(--dsw-alias-label-tertiary)', lineHeight: 1.5 },
       grid: { display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 10, padding: '10px 0' },
@@ -237,14 +238,14 @@ window.__ModuleLoader__.load({
       themeCardOn: { borderColor: 'var(--dsw-alias-state-business-primary)', boxShadow: '0 0 0 1px var(--dsw-alias-state-business-primary)' },
       swatch: { display: 'flex', height: 22, borderRadius: 5, overflow: 'hidden', border: '1px solid var(--dsw-alias-border-l1)' },
       themeName: { fontSize: 12, color: 'var(--dsw-alias-label-primary)', fontWeight: 500 }, themeMode: { fontSize: 11, color: 'var(--dsw-alias-label-tertiary)' },
-      select: { background: 'var(--dsw-alias-bg-layer-1)', color: 'var(--dsw-alias-label-primary)', border: '1px solid var(--dsw-alias-border-l2)', borderRadius: 'var(--dsw-radius-md, 10px)', padding: '6px 10px', fontSize: 13, fontFamily: 'inherit', minWidth: 190, maxWidth: 260, cursor: 'pointer' },
-      numWrap: { display: 'flex', alignItems: 'center', gap: 8 },
-      numBox: { display: 'flex', alignItems: 'center', gap: 6, height: 32, padding: '0 10px', borderRadius: 'var(--dsw-radius-md, 10px)', border: '1px solid var(--dsw-alias-border-l2)', background: 'var(--dsw-alias-bg-layer-1)' },
-      numInput: { width: 56, border: 'none', outline: 'none', background: 'transparent', color: 'var(--dsw-alias-label-primary)', fontSize: 13, textAlign: 'right', fontVariantNumeric: 'tabular-nums', fontFamily: 'inherit' },
-      numUnit: { fontSize: 12, color: 'var(--dsw-alias-label-tertiary)' },
-      numStatus: { fontSize: 11, color: 'var(--dsw-alias-label-tertiary)', minWidth: 44 },
-      btns: { display: 'flex', gap: 6 }, btn: { background: 'var(--dsw-alias-bg-layer-1)', color: 'var(--dsw-alias-label-primary)', border: '1px solid var(--dsw-alias-border-l2)', borderRadius: 'var(--dsw-radius-md, 10px)', padding: '6px 10px', fontSize: 12, cursor: 'pointer', fontFamily: 'inherit' },
-      fileLabel: { display: 'inline-block', background: 'var(--dsw-alias-bg-layer-1)', color: 'var(--dsw-alias-label-primary)', border: '1px solid var(--dsw-alias-border-l2)', borderRadius: 'var(--dsw-radius-md, 10px)', padding: '6px 10px', fontSize: 12, cursor: 'pointer' },
+      select: { width: 210, boxSizing: 'border-box', background: 'var(--dsw-alias-bg-layer-1)', color: 'var(--dsw-alias-label-primary)', border: '1px solid var(--dsw-alias-border-l2)', borderRadius: 'var(--dsw-radius-md, 10px)', padding: '6px 10px', fontSize: 13, fontFamily: 'inherit', cursor: 'pointer' },
+      numWrap: { display: 'flex', alignItems: 'center', justifyContent: 'flex-end' },
+      numBox: { display: 'flex', alignItems: 'center', gap: 6, height: 32, width: 146, boxSizing: 'border-box', padding: '0 10px', borderRadius: 'var(--dsw-radius-md, 10px)', border: '1px solid var(--dsw-alias-border-l2)', background: 'var(--dsw-alias-bg-layer-1)' },
+      numBoxPending: { borderColor: 'var(--dsw-alias-state-business-primary)' },
+      numInput: { flex: '1 1 auto', width: '100%', minWidth: 0, border: 'none', outline: 'none', background: 'transparent', color: 'var(--dsw-alias-label-primary)', fontSize: 13, textAlign: 'right', fontVariantNumeric: 'tabular-nums', fontFamily: 'inherit' },
+      numUnit: { flex: '0 0 auto', fontSize: 12, color: 'var(--dsw-alias-label-tertiary)' },
+      btns: { display: 'flex', gap: 6, width: 210 }, btn: { flex: '1 1 0', textAlign: 'center', boxSizing: 'border-box', background: 'var(--dsw-alias-bg-layer-1)', color: 'var(--dsw-alias-label-primary)', border: '1px solid var(--dsw-alias-border-l2)', borderRadius: 'var(--dsw-radius-md, 10px)', padding: '6px 10px', fontSize: 12, cursor: 'pointer', fontFamily: 'inherit' },
+      fileLabel: { flex: '1 1 0', textAlign: 'center', boxSizing: 'border-box', background: 'var(--dsw-alias-bg-layer-1)', color: 'var(--dsw-alias-label-primary)', border: '1px solid var(--dsw-alias-border-l2)', borderRadius: 'var(--dsw-radius-md, 10px)', padding: '6px 10px', fontSize: 12, cursor: 'pointer' },
       fontRow: { display: 'flex', alignItems: 'flex-start', gap: 16, justifyContent: 'space-between', minHeight: 60, padding: '10px 0', borderTop: '1px solid var(--dsw-alias-border-l1)' }, fontRowText: { display: 'flex', flexDirection: 'column', gap: 3, minWidth: 0, paddingTop: 4 }, fontRowControl: { display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 6 },
       softHint: { fontSize: 11, color: 'var(--dsw-alias-label-tertiary)', maxWidth: 260, textAlign: 'right' }, errText: { fontSize: 11, color: 'var(--dsw-alias-state-error-primary)', maxWidth: 260, textAlign: 'right' },
       toggle: { width: 36, height: 20, borderRadius: 999, border: 'none', cursor: 'pointer', position: 'relative', background: 'var(--dsw-alias-border-l3)', transition: 'background .15s', flex: '0 0 auto' }, toggleOn: { background: 'var(--dsw-alias-state-business-primary)' },
@@ -257,7 +258,7 @@ window.__ModuleLoader__.load({
 
     function Card(props) { return h('section', { style: S.card }, props.children) }
     function Group(props) { return h('div', { style: S.group }, props.label ? h('div', { style: S.groupLabel }, props.label) : null, h(Card, null, props.children)) }
-    function Row(props) { return h('div', { style: Object.assign({}, S.row, props.first ? S.rowFirst : null) }, h('div', { style: S.rowText }, h('div', { style: S.rowTitle }, props.title), props.hint ? h('div', { style: S.rowHint }, props.hint) : null), h('div', null, props.children)) }
+    function Row(props) { return h('div', { style: Object.assign({}, S.row, props.first ? S.rowFirst : null) }, h('div', { style: S.rowText }, h('div', { style: S.rowTitle }, props.title), props.hint ? h('div', { style: S.rowHint }, props.hint) : null), h('div', { style: S.rowControl }, props.children)) }
     function Toggle(props) { return h('button', { type: 'button', role: 'switch', 'aria-checked': props.on ? 'true' : 'false', style: Object.assign({}, S.toggle, props.on ? S.toggleOn : null), onClick: function () { props.onChange(!props.on) } }, h('span', { style: Object.assign({}, S.knob, props.on ? S.knobOn : null) })) }
 
     // 数字控件：可直接填写；停止输入/操作 2.5s 后统一提交（避免逐字/拖动重排造成卡顿）。
@@ -276,11 +277,10 @@ window.__ModuleLoader__.load({
       function onBlur() { if (pending) fire() }
       function onKeyDown(e) { if (e.key === 'Enter') { e.currentTarget.blur() } }
       return h(Row, { title: props.title, hint: props.hint, first: props.first },
-        h('div', { style: S.numWrap },
-          h('div', { style: S.numBox },
+        h('div', { style: S.numWrap, title: pending ? t('pendingApply') : undefined },
+          h('div', { style: Object.assign({}, S.numBox, pending ? S.numBoxPending : null) },
             h('input', { type: 'number', inputMode: 'decimal', style: S.numInput, value: local, min: props.min, max: props.max, step: props.step || 1, placeholder: props.zeroIsFollow ? t('followShort') : '', onChange: onChange, onBlur: onBlur, onKeyDown: onKeyDown }),
-            props.unit ? h('span', { style: S.numUnit }, props.unit) : null),
-          h('span', { style: S.numStatus }, pending ? t('pendingApply') : '')))
+            props.unit ? h('span', { style: S.numUnit }, props.unit) : null)))
     }
 
     function DebouncedTextarea(props) {
