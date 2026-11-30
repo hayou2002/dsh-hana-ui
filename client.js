@@ -118,7 +118,7 @@ window.__ModuleLoader__.load({
       return t
     }
 
-    var VALID_FIELDS = ['theme', 'readingFont', 'fontFamily', 'codeFont', 'paperTexture', 'chatWidth', 'bodyFontSize']
+    var VALID_FIELDS = ['theme', 'readingFont', 'fontFamily', 'codeFont', 'paperTexture', 'chatWidth', 'bodyFontSize', 'leaves']
 
     function normalize(value) {
       var src = (value && typeof value === 'object') ? value : {}
@@ -135,7 +135,8 @@ window.__ModuleLoader__.load({
         codeFont: typeof src.codeFont === 'string' ? src.codeFont : '',
         paperTexture: !!src.paperTexture,
         chatWidth: chatWidth,
-        bodyFontSize: bodyFontSize
+        bodyFontSize: bodyFontSize,
+        leaves: !!src.leaves
       }
     }
 
@@ -190,6 +191,49 @@ window.__ModuleLoader__.load({
       else document.body.removeAttribute('data-hana-ui-paper')
     }
 
+    // --------------------------------------------------------------- 落叶浮层
+    var LEAVES_ID = 'hana-ui-leaves'
+    var LEAVES_STYLE_ID = 'dsh-hana-ui/leaves'
+    var LEAVES_CSS = '#' + LEAVES_ID + '{position:fixed;inset:0;pointer-events:none;z-index:2147482000;overflow:hidden}' +
+      '.' + LEAVES_ID + '-leaf{position:absolute;top:-28px;width:12px;height:12px;border-radius:50% 0 50% 0;opacity:.5;animation-name:hana-ui-fall;animation-timing-function:linear;animation-iteration-count:infinite}' +
+      '@keyframes hana-ui-fall{0%{transform:translateY(-28px) rotate(0deg)}100%{transform:translateY(106vh) rotate(400deg)}}' +
+      '@media (prefers-reduced-motion: reduce){.' + LEAVES_ID + '-leaf{animation:none;display:none}}'
+
+    function ensureLeavesStyle() {
+      if (typeof document === 'undefined') return
+      if (document.querySelector('style[data-plugin-css="' + LEAVES_STYLE_ID + '"]')) return
+      var tag = document.createElement('style')
+      tag.dataset.plugin = 'dsh-hana-ui'
+      tag.dataset.pluginCss = LEAVES_STYLE_ID
+      tag.textContent = LEAVES_CSS
+      document.head.appendChild(tag)
+    }
+
+    function applyLeaves(value) {
+      if (typeof document === 'undefined' || !document.body) return
+      var on = normalize(value).leaves
+      var existing = document.getElementById ? document.getElementById(LEAVES_ID) : null
+      if (!on) { if (existing && existing.remove) existing.remove(); return }
+      if (existing) return
+      ensureLeavesStyle()
+      var theme = findTheme(normalize(value).theme)
+      var palette = theme ? theme.palette : { accent: '#537D96', coral: '#EC8F8D', green: '#7BAE7F' }
+      var colors = [palette.accent, palette.coral, palette.green].filter(Boolean)
+      var wrap = document.createElement('div')
+      wrap.id = LEAVES_ID
+      wrap.setAttribute('data-hana-ui-leaves', '1')
+      for (var i = 0; i < 9; i += 1) {
+        var leaf = document.createElement('span')
+        leaf.className = LEAVES_ID + '-leaf'
+        leaf.style.left = (i * 11 + 4) + '%'
+        leaf.style.animationDelay = (i * 1.2) + 's'
+        leaf.style.animationDuration = (8 + (i % 4) * 2) + 's'
+        leaf.style.background = colors[i % colors.length] || '#537D96'
+        wrap.appendChild(leaf)
+      }
+      document.body.appendChild(wrap)
+    }
+
     // ------------------------------------------------------------------ Store
     function createStore(read) {
       var snapshot = read()
@@ -209,6 +253,7 @@ window.__ModuleLoader__.load({
       one: '跟随 DSH', serif: '衬线', serifHint: 'EB Garamond / 思源宋体', sans: '无衬线', sansHint: 'Inter / 苹方',
       uiFont: '自定义界面字体', uiFontHint: '填入字体名或字体栈，留空跟随默认。', codeFont: '代码字体', codeFontHint: '留空跟随默认。',
       paper: '纸质纹理', paperHint: '在浅色主题上叠加纸张颗粒；深色主题自动禁用。',
+      leaves: '落叶浮层', leavesHint: '轻轻飘落的叶片装饰动效（跟随主题配色）。',
       chatWidth: '聊天内容宽度', chatWidthHint: '可选 640 / 720 / 800 或不限。', bodyFont: '正文字号偏移', bodyFontHint: '在默认字号上 ±2 档。',
       reset: '恢复默认', followShort: '跟随', unlimited: '不限', applied: '已应用'
     }
@@ -219,6 +264,7 @@ window.__ModuleLoader__.load({
       one: 'Follow DSH', serif: 'Serif', serifHint: 'EB Garamond / Source Han Serif', sans: 'Sans', sansHint: 'Inter / PingFang',
       uiFont: 'Custom UI font', uiFontHint: 'Font name or stack; leave empty to follow default.', codeFont: 'Code font', codeFontHint: 'Leave empty to follow default.',
       paper: 'Paper texture', paperHint: 'Overlay paper grain on light themes; disabled automatically on dark themes.',
+      leaves: 'Falling leaves', leavesHint: 'Subtle drifting-leaf decoration (follows the theme palette).',
       chatWidth: 'Chat content width', chatWidthHint: '640 / 720 / 800 or unlimited.', bodyFont: 'Body font size offset', bodyFontHint: 'Shift the default size by up to ±2.',
       reset: 'Reset', followShort: 'Follow', unlimited: 'Unlimited', applied: 'Applied'
     }
@@ -353,7 +399,9 @@ window.__ModuleLoader__.load({
 
         h(Card, { title: t('sectionLook') },
           h(Row, { title: t('paper'), hint: t('paperHint') },
-            h(Toggle, { on: values.paperTexture, onChange: function (v) { actions.write('paperTexture', v) } }))),
+            h(Toggle, { on: values.paperTexture, onChange: function (v) { actions.write('paperTexture', v) } })),
+          h(Row, { title: t('leaves'), hint: t('leavesHint') },
+            h(Toggle, { on: values.leaves, onChange: function (v) { actions.write('leaves', v) } }))),
 
         h(Card, { title: t('sectionType') },
           h(Row, { title: t('chatWidth'), hint: t('chatWidthHint') },
@@ -378,7 +426,7 @@ window.__ModuleLoader__.load({
     // ---------------------------------------------------------------- 装配
     function apply(ctx) {
       var scope = ctx.configForms.get(ENTRY_ID)
-      var t = ctx.locale.bind(LOCALE_NS)
+      var t = ctx.locale && typeof ctx.locale.bind === 'function' ? ctx.locale.bind(LOCALE_NS) : function (k) { return k }
 
       ctx.effect(function () {
         return ctx.locale.register(LOCALE_NS, { zh: ZH, en: EN })
@@ -396,6 +444,7 @@ window.__ModuleLoader__.load({
         var values = normalize(snap && snap.value)
         try { ctx.theme.overrideTokens(OVERRIDE_SOURCE, buildTokens(values)) } catch (e) { console.warn('[dsh-hana-ui] token override failed', e) }
         try { applyPaper(values) } catch (e) { console.warn('[dsh-hana-ui] paper failed', e) }
+        try { applyLeaves(values) } catch (e) { console.warn('[dsh-hana-ui] leaves failed', e) }
         store.refresh()
       }
 
@@ -407,6 +456,20 @@ window.__ModuleLoader__.load({
       ctx.effect(function () {
         return ctx.on('theme/change', function () { sync() })
       }, 'dsh-hana-ui: theme change')
+
+      ctx.effect(function () {
+        return function () {
+          try {
+            var el = document.getElementById ? document.getElementById('hana-ui-leaves') : null
+            if (el && el.remove) el.remove()
+            var ls = document.querySelector('style[data-plugin-css="dsh-hana-ui/leaves"]')
+            if (ls && ls.remove) ls.remove()
+            var ps = document.querySelector('style[data-plugin-css="' + STYLE_TAG_ID + '"]')
+            if (ps && ps.remove) ps.remove()
+            if (document.body) document.body.removeAttribute('data-hana-ui-paper')
+          } catch (e) {}
+        }
+      }, 'dsh-hana-ui: cleanup')
 
       var actions = {
         write: async function (field, value) {
@@ -450,7 +513,8 @@ window.__ModuleLoader__.load({
     exports.__internals = {
       THEMES: THEMES, ENTRY_ID: ENTRY_ID, STYLE_TAG_ID: STYLE_TAG_ID,
       paletteToTokens: paletteToTokens, buildTokens: buildTokens, normalize: normalize,
-      shade: shade, resolvedMode: resolvedMode, ZH: ZH, EN: EN
+      shade: shade, resolvedMode: resolvedMode, ZH: ZH, EN: EN,
+      applyLeaves: applyLeaves, LEAVES_ID: LEAVES_ID
     }
     return module.exports
   }

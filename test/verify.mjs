@@ -19,7 +19,8 @@ function loadClient() {
   const win = { __ModuleLoader__: { load: function (cfg) { captured = cfg } } }
   // 在隔离作用域里执行，令 window 指向 win
   const runner = new Function('window', 'document', code)
-  const fakeDoc = { documentElement: { lang: 'zh-CN' }, body: null, querySelector: function () { return null }, createElement: function () { return { dataset: {}, style: {} } }, head: { appendChild: function () {} } }
+  const body = { _attrs: {}, hasAttribute: function (k) { return !!this._attrs[k] }, setAttribute: function (k, v) { this._attrs[k] = v }, removeAttribute: function (k) { delete this._attrs[k] }, appendChild: function () {} }
+  const fakeDoc = { documentElement: { lang: 'zh-CN' }, body: body, querySelector: function () { return null }, getElementById: function () { return null }, createElement: function () { return { dataset: {}, style: {}, setAttribute: function () {}, appendChild: function () {} } }, head: { appendChild: function () {} } }
   runner(win, fakeDoc)
   assert.ok(captured, 'client must call __ModuleLoader__.load')
   const module = captured.factory(function (name) { return name === 'react' ? React : undefined })
@@ -126,6 +127,37 @@ test('client source has no export default (flat exports only)', function () {
   assert.equal(/export\s+default/.test(code), false)
   assert.ok(code.indexOf("exports.apply = apply") >= 0)
   assert.ok(code.indexOf("exports.inject =") >= 0)
+})
+
+
+test('apply registers settings.section and applies theme tokens', function () {
+  const regs = []
+  const overrides = []
+  const scope = {
+    getSnapshot: function () { return { value: { theme: 'warm-paper' }, status: 'served' } },
+    subscribe: function () { return function () {} },
+    set: async function () { return true },
+    unset: async function () { return true },
+    mutate: async function () { return true }
+  }
+  const ctx = {
+    effect: function (fn) { const d = fn(); return typeof d === 'function' ? d : function () {} },
+    on: function () { return function () {} },
+    configForms: { get: function () { return scope }, whileServed: function (ns, fn) { return fn() } },
+    theme: { overrideTokens: function (src, tokens) { overrides.push({ src: src, tokens: tokens }) } },
+    slots: { inject: function (name, fn) { return fn() }, register: function (def) { regs.push(def); return function () {} } },
+    locale: { register: function () { return function () {} }, bind: function () { return function (k) { return k } } }
+  }
+  module.apply(ctx)
+  assert.ok(regs.some(function (r) { return r.name === 'settings.section' && r.id === 'hana-ui' }), 'settings.section registered')
+  assert.ok(overrides.length >= 1, 'overrideTokens called')
+  const last = overrides[overrides.length - 1].tokens
+  assert.equal(last['--dsw-alias-bg-base'].light, '#F8F4ED')
+})
+
+test('leaves is part of normalize + VALID reset set', function () {
+  assert.equal(I.normalize({ leaves: true }).leaves, true)
+  assert.equal(I.normalize({}).leaves, false)
 })
 
 test('host half declares name and Config', function () {

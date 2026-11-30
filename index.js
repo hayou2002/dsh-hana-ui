@@ -30,6 +30,8 @@ export const Config = Schema.object({
   chatWidth: Schema.string().default('follow').volatile(),
   /** 正文字号偏移：-2 ~ +2 */
   bodyFontSize: Schema.number().default(0).volatile(),
+  /** 落叶浮层动效 */
+  leaves: Schema.boolean().default(false).volatile(),
 })
 
 function readField(value) {
