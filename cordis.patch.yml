@@ -1,0 +1,7 @@
+# dsh-hana-ui — 组合包层（dsh.bundle.patch）
+# 这一行的 id 同时是设置命名空间：浏览器半侧通过 ctx.configForms.get('hana-ui')
+# 读写本插件的 Config，用户改动会落到 profile 的 cordis.patch.yml 里（volatile 字段）。
+- insert:
+    - id: hana-ui
+      name: dsh-hana-ui
+      config: {}
