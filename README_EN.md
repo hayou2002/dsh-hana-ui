@@ -7,9 +7,10 @@ Port [HanaAgent / OpenHanako](https://github.com/liliMozi/openhanako)'s **Interf
 ## Features
 
 - **Themes**: 11 Hana palettes mapped onto official `--dsw-*` tokens (light & dark slots), including Warm Paper, New Warm Paper, Midnight, Midnight Contrast, High Contrast, Grass Aroma, Contemplation, Absolutely, Delve, Deep Think, Coral — or "Follow DSH default".
-- **Reading font**: serif (EB Garamond / Source Han Serif) ↔ sans (Inter / PingFang), plus custom UI / code font stacks.
-- **Paper texture**: paper grain overlay on light themes; auto-disabled on dark themes.
-- **Type & sizing**: chat content width 640 / 720 / 800 / unlimited; body font size offset ±2.
+- **Fonts**: body and code fonts can be picked from **system fonts** (Chromium local-font enumeration), **uploaded** (.ttf/.otf/.woff/.woff2, stored in IndexedDB and re-applied after restart), or set to serif / sans presets.
+- **Paper texture**: paper grain on light themes with adjustable strength; auto-disabled on dark themes.
+- **Falling leaves**: drifting-leaf decoration tinted by the theme, adjustable count.
+- **Advanced**: chat content width 640/720/800/unlimited, body font size, line height, and **custom CSS** injected into the page.
 
 Electron-only items from Hana (hardware acceleration, single-line session list, voice shortcut) have no DSH equivalent and are not ported.
 
