@@ -58,6 +58,8 @@ test('normalize defaults', function () {
   assert.equal(d.chatWidth, 'follow')
   assert.equal(d.bodySizePx, 0)
   assert.equal(d.lineHeight, 0)
+  assert.equal(d.secondaryPx, 0)
+  assert.equal(d.blockGapPx, 0)
   assert.equal(d.customCss, '')
 })
 
@@ -69,6 +71,8 @@ test('normalize clamps', function () {
   assert.equal(b.paperStrength, 100)
   assert.equal(b.leavesCount, 1)
   assert.equal(b.lineHeight, 2.4)
+  assert.equal(I.normalize({ secondaryPx: 99 }).secondaryPx, 20)
+  assert.equal(I.normalize({ blockGapPx: 99 }).blockGapPx, 40)
 })
 
 test('buildTokens: concrete theme maps tokens', function () {
@@ -101,6 +105,8 @@ test('buildTokens: chat width / body size / line height', function () {
   assert.equal(I.buildTokens({ bodySizePx: 18 })['--dsh-content-font-size'].light, '18px')
   // lineHeight 2 at default 14px -> 28 - 24 = 4px delta
   assert.equal(I.buildTokens({ lineHeight: 2 })['--dsh-content-font-delta'].light, '4px')
+  assert.equal(I.buildTokens({ secondaryPx: 13 })['--dsh-content-font-size-secondary'].light, '13px')
+  assert.equal(I.buildTokens({ blockGapPx: 20 })['--dsh-assistant-block-gap'].light, '20px')
 })
 
 test('shade and resolvedMode', function () {
@@ -113,7 +119,7 @@ test('shade and resolvedMode', function () {
 test('locale dictionaries', function () {
   assert.equal(I.ZH.nav, '界面')
   assert.equal(I.EN.nav, 'Interface')
-  for (const key of ['title', 'sectionTheme', 'sectionFont', 'sectionLook', 'sectionAdvanced', 'fontBody', 'fontCode', 'paper', 'leaves', 'chatWidth', 'bodySize', 'lineHeight', 'customCss', 'reset']) { assert.ok(I.ZH[key], 'zh ' + key); assert.ok(I.EN[key], 'en ' + key) }
+  for (const key of ['title', 'gTheme', 'gFont', 'gType', 'gLook', 'gAdv', 'fontBody', 'fontCode', 'paper', 'leaves', 'chatWidth', 'bodySize', 'lineHeight', 'secondarySize', 'blockGap', 'customCss', 'reset']) { assert.ok(I.ZH[key], 'zh ' + key); assert.ok(I.EN[key], 'en ' + key) }
 })
 
 test('mergeUnique dedupes', function () {
@@ -153,6 +159,6 @@ test('host half declares name, Config and new fields', function () {
   const code = readFileSync(join(repoRoot, 'index.js'), 'utf8')
   assert.ok(/export const name = 'dsh-hana-ui'/.test(code))
   assert.ok(/export const Config = Schema.object/.test(code))
-  for (const f of ['uiFont', 'codeFont', 'paperStrength', 'leaves', 'leavesCount', 'bodySizePx', 'lineHeight', 'customCss']) assert.ok(code.indexOf(f) >= 0, f)
+  for (const f of ['uiFont', 'codeFont', 'paperStrength', 'leaves', 'leavesCount', 'bodySizePx', 'lineHeight', 'secondaryPx', 'blockGapPx', 'customCss']) assert.ok(code.indexOf(f) >= 0, f)
   assert.ok(code.indexOf('webserver/index-inject') >= 0)
 })

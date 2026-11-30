@@ -1,5 +1,5 @@
 /* dsh-hana-ui — 浏览器半侧（lazy-CJS，无构建）
- * 主题色 / 字体 / 纸质纹理 / 落叶 / 排版 / 自定义 CSS 全部在此装配。
+ * Hana 外观为主 + Codex 行式设置风格融合。主题/字体/排版/纸质纹理/落叶/自定义CSS。
  */
 window.__ModuleLoader__.load({
   id: 'dsh-hana-ui',
@@ -9,7 +9,6 @@ window.__ModuleLoader__.load({
     var exports = module.exports
     var React = require('react')
     var h = React.createElement
-    var useEffect = React.useEffect
     var useState = React.useState
     var useSyncExternalStore = React.useSyncExternalStore
 
@@ -23,11 +22,9 @@ window.__ModuleLoader__.load({
 
     var SERIF_STACK = "'EB Garamond', 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'STSong', Georgia, serif"
     var SANS_STACK = "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Helvetica Neue', Arial, sans-serif"
-
     var CURATED_UI = ['PingFang SC', 'Microsoft YaHei', 'Segoe UI', 'Noto Sans SC', 'Source Han Sans SC', 'LXGW WenKai', 'HarmonyOS Sans SC', 'Inter', 'Georgia', 'Arial']
     var CURATED_CODE = ['JetBrains Mono', 'Cascadia Code', 'Consolas', 'Fira Code', 'SF Mono', 'Menlo', 'Courier New']
 
-    // ------------------------------------------------------------------ 主题
     var THEMES = [
       { id: 'warm-paper', zh: '暖纸', en: 'Warm Paper', mode: 'light', palette: { bg: '#F8F4ED', bgCard: '#FCFAF5', sidebarBg: '#F4F0EA', accent: '#537D96', accentHover: '#456A80', text: '#3B3D3F', textLight: '#6B6F73', textMuted: '#8E9196', border: 'rgba(122, 96, 88, 0.18)', green: '#7BAE7F', coral: '#EC8F8D', danger: '#8B3A3A' } },
       { id: 'new-warm-paper', zh: '新暖纸', en: 'New Warm Paper', mode: 'light', palette: { bg: '#F5EFE4', bgCard: '#FBF7EE', sidebarBg: '#EFE8DB', accent: '#537D96', accentHover: '#3F6179', text: '#2A2622', textLight: '#4A433C', textMuted: '#6B6158', border: '#D8CFBE', green: '#4A6B4A', coral: '#8B2C1F', danger: '#8B2C1F' } },
@@ -45,7 +42,6 @@ window.__ModuleLoader__.load({
     for (var ti = 0; ti < THEMES.length; ti += 1) THEME_IDS[THEMES[ti].id] = THEMES[ti]
     function findTheme(id) { return id && id !== 'follow' ? (THEME_IDS[id] || null) : null }
 
-    // ------------------------------------------------------------- 颜色工具
     function clamp255(n) { return Math.max(0, Math.min(255, Math.round(n))) }
     function parseHex(hex) { var m = /^#([0-9a-f]{6})$/i.exec(String(hex || '')); if (!m) return null; var v = parseInt(m[1], 16); return [(v >> 16) & 255, (v >> 8) & 255, v & 255] }
     function toHex(rgb) { return '#' + rgb.map(function (c) { return ('0' + clamp255(c).toString(16)).slice(-2) }).join('') }
@@ -102,12 +98,8 @@ window.__ModuleLoader__.load({
       return t
     }
 
-    var VALID_FIELDS = ['theme', 'uiFont', 'codeFont', 'readingFont', 'paperTexture', 'paperStrength', 'leaves', 'leavesCount', 'chatWidth', 'bodySizePx', 'lineHeight', 'customCss']
-
-    function num(v, def, min, max, dec) {
-      var n = Number(v); if (!isFinite(n) || v === '' || v === null || v === undefined) return def
-      n = Math.min(max, Math.max(min, n)); return dec ? Number(n.toFixed(dec)) : Math.round(n)
-    }
+    var VALID_FIELDS = ['theme', 'uiFont', 'codeFont', 'readingFont', 'paperTexture', 'paperStrength', 'leaves', 'leavesCount', 'chatWidth', 'bodySizePx', 'lineHeight', 'secondaryPx', 'blockGapPx', 'customCss']
+    function num(v, def, min, max, dec) { var n = Number(v); if (!isFinite(n) || v === '' || v === null || v === undefined) return def; n = Math.min(max, Math.max(min, n)); return dec ? Number(n.toFixed(dec)) : Math.round(n) }
     function normalize(value) {
       var src = (value && typeof value === 'object') ? value : {}
       var theme = typeof src.theme === 'string' && (src.theme === 'follow' || THEME_IDS[src.theme]) ? src.theme : 'follow'
@@ -125,10 +117,11 @@ window.__ModuleLoader__.load({
         chatWidth: chatWidth,
         bodySizePx: num(src.bodySizePx, 0, 0, 28),
         lineHeight: num(src.lineHeight, 0, 0, 2.4, 2),
+        secondaryPx: num(src.secondaryPx, 0, 0, 20),
+        blockGapPx: num(src.blockGapPx, 0, 0, 40),
         customCss: typeof src.customCss === 'string' ? src.customCss : ''
       }
     }
-
     function resolveUiStack(values) {
       if (values.uiFont === 'serif') return SERIF_STACK
       if (values.uiFont === 'sans') return SANS_STACK
@@ -137,7 +130,6 @@ window.__ModuleLoader__.load({
       if (values.readingFont === 'sans') return SANS_STACK
       return ''
     }
-
     function buildTokens(value) {
       var values = normalize(value)
       var pairs = {}
@@ -150,26 +142,18 @@ window.__ModuleLoader__.load({
       if (values.chatWidth !== 'follow') put('--dsh-chat-content-width', values.chatWidth === 'unlimited' ? 'none' : values.chatWidth + 'px')
       var base = values.bodySizePx > 0 ? values.bodySizePx : 14
       if (values.bodySizePx > 0) put('--dsh-content-font-size', values.bodySizePx + 'px')
-      if (values.bodySizePx > 0 || values.lineHeight > 0) {
-        var lh = values.lineHeight > 0 ? values.lineHeight : 1.714
-        var delta = Math.round(base * lh) - 24
-        if (delta !== 0) put('--dsh-content-font-delta', delta + 'px')
-      }
+      if (values.bodySizePx > 0 || values.lineHeight > 0) { var lh = values.lineHeight > 0 ? values.lineHeight : 1.714; var delta = Math.round(base * lh) - 24; if (delta !== 0) put('--dsh-content-font-delta', delta + 'px') }
+      if (values.secondaryPx > 0) put('--dsh-content-font-size-secondary', values.secondaryPx + 'px')
+      if (values.blockGapPx > 0) put('--dsh-assistant-block-gap', values.blockGapPx + 'px')
       return pairs
     }
+    function resolvedMode(value) { var theme = findTheme(normalize(value).theme); if (theme) return theme.mode; try { return document.body && document.body.hasAttribute('data-ds-dark-theme') ? 'dark' : 'light' } catch (e) { return 'light' } }
+    function prefersReducedMotion() { try { return typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches } catch (e) { return false } }
 
-    function resolvedMode(value) {
-      var theme = findTheme(normalize(value).theme)
-      if (theme) return theme.mode
-      try { return document.body && document.body.hasAttribute('data-ds-dark-theme') ? 'dark' : 'light' } catch (e) { return 'light' }
-    }
-
-    // --------------------------------------------------------------- 纸质纹理
-    var PAPER_CSS = "body[data-hana-ui-paper]::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:2147483000;opacity:var(--hana-ui-paper-opacity,.32);background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E\");background-size:180px 180px;mix-blend-mode:multiply}"
-    function ensureStyle(id, css, attr) {
+    var PAPER_CSS = "body[data-hana-ui-paper]::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:2147483000;opacity:var(--hana-ui-paper-opacity,.32);background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E\");background-size:180px 180px}"
+    function ensureStyle(id, css) {
       if (typeof document === 'undefined') return null
-      var q = 'style[data-plugin-css="' + id + '"]'
-      var tag = document.querySelector(q)
+      var tag = document.querySelector('style[data-plugin-css="' + id + '"]')
       if (!tag) { tag = document.createElement('style'); tag.dataset.plugin = 'dsh-hana-ui'; tag.dataset.pluginCss = id; document.head.appendChild(tag) }
       if (css !== undefined && tag.textContent !== css) tag.textContent = css
       return tag
@@ -177,19 +161,16 @@ window.__ModuleLoader__.load({
     function applyPaper(value) {
       if (typeof document === 'undefined' || !document.body) return
       var v = normalize(value)
-      await_style()
-      function await_style() { ensureStyle(PAPER_STYLE_ID, PAPER_CSS) }
+      ensureStyle(PAPER_STYLE_ID, PAPER_CSS)
       var on = v.paperTexture && resolvedMode(value) !== 'dark'
       try { document.body.style.setProperty('--hana-ui-paper-opacity', String(v.paperStrength / 100)) } catch (e) {}
       if (on) document.body.setAttribute('data-hana-ui-paper', '1'); else document.body.removeAttribute('data-hana-ui-paper')
     }
 
-    // --------------------------------------------------------------- 落叶浮层
     var LEAVES_CSS = '#' + LEAVES_ID + '{position:fixed;inset:0;pointer-events:none;z-index:2147482000;overflow:hidden}' +
-      '.' + LEAVES_ID + '-leaf{position:absolute;top:-30px;width:14px;height:14px;border-radius:50% 0 50% 0;opacity:.85;' +
-      'box-shadow:0 1px 2px rgba(0,0,0,.12);animation-name:hana-ui-fall;animation-timing-function:linear;animation-iteration-count:infinite}' +
-      '@keyframes hana-ui-fall{0%{transform:translateY(-30px) translateX(0) rotate(0deg)}50%{transform:translateY(50vh) translateX(28px) rotate(200deg)}100%{transform:translateY(106vh) translateX(-10px) rotate(400deg)}}' +
-      '@media (prefers-reduced-motion: reduce){.' + LEAVES_ID + '-leaf{display:none}}'
+      '.' + LEAVES_ID + '-leaf{position:absolute;width:14px;height:14px;border-radius:50% 0 50% 0;opacity:.85;will-change:transform;' +
+      'animation-name:hana-ui-fall;animation-timing-function:linear;animation-iteration-count:infinite}' +
+      '@keyframes hana-ui-fall{0%{transform:translateY(-30px) translateX(0) rotate(0deg)}50%{transform:translateY(50vh) translateX(28px) rotate(200deg)}100%{transform:translateY(106vh) translateX(-10px) rotate(400deg)}}'
     function applyLeaves(value) {
       if (typeof document === 'undefined' || !document.body) return
       var v = normalize(value)
@@ -198,8 +179,9 @@ window.__ModuleLoader__.load({
       ensureStyle(LEAVES_STYLE_ID, LEAVES_CSS)
       if (existing) return
       var theme = findTheme(v.theme)
-      var palette = theme ? theme.palette : { accent: '#537D96', coral: '#EC8F8D', green: '#7BAE7F' }
+      var palette = theme ? theme.palette : { accent: '#537D96', coral: '#EC8F8D', green: '#7BAE7F', textMuted: '#8E9196' }
       var colors = [palette.accent, palette.coral, palette.green, palette.textMuted].filter(Boolean)
+      var reduced = prefersReducedMotion()
       var wrap = document.createElement('div')
       wrap.id = LEAVES_ID
       wrap.setAttribute('data-hana-ui-leaves', '1')
@@ -207,22 +189,24 @@ window.__ModuleLoader__.load({
       for (var i = 0; i < count; i += 1) {
         var leaf = document.createElement('span')
         leaf.className = LEAVES_ID + '-leaf'
-        leaf.style.left = (i * (100 / count) + 2) + '%'
-        leaf.style.animationDelay = (i * 0.9) + 's'
-        leaf.style.animationDuration = (9 + (i % 5) * 2) + 's'
         leaf.style.background = colors[i % colors.length] || '#537D96'
+        if (reduced) {
+          leaf.style.animation = 'none'
+          leaf.style.top = (8 + ((i * 37) % 80)) + '%'
+          leaf.style.left = (3 + ((i * 29) % 92)) + '%'
+          leaf.style.transform = 'rotate(' + ((i * 47) % 360) + 'deg)'
+          leaf.style.opacity = String(0.45 + (i % 4) * 0.12)
+        } else {
+          leaf.style.left = (i * (100 / count) + 2) + '%'
+          leaf.style.animationDelay = (i * 0.9) + 's'
+          leaf.style.animationDuration = (9 + (i % 5) * 2) + 's'
+        }
         wrap.appendChild(leaf)
       }
       document.body.appendChild(wrap)
     }
+    function applyCustomCss(value) { if (typeof document === 'undefined') return; ensureStyle(CUSTOM_STYLE_ID, normalize(value).customCss || '') }
 
-    function applyCustomCss(value) {
-      if (typeof document === 'undefined') return
-      var css = normalize(value).customCss || ''
-      ensureStyle(CUSTOM_STYLE_ID, css)
-    }
-
-    // ------------------------------------------------------- 字体（系统 + 上传）
     function mergeUnique(a, b) { var out = []; var seen = {}; (a || []).concat(b || []).forEach(function (x) { if (x && !seen[x]) { seen[x] = 1; out.push(x) } }); return out }
     function idbOpen() { return new Promise(function (res, rej) { if (typeof window === 'undefined' || !window.indexedDB) return rej(new Error('no idb')); var req = window.indexedDB.open('dsh-hana-ui-fonts', 1); req.onupgradeneeded = function () { try { req.result.createObjectStore('fonts') } catch (e) {} }; req.onsuccess = function () { res(req.result) }; req.onerror = function () { rej(req.error) } }) }
     function idbPut(key, buf) { return idbOpen().then(function (db) { return new Promise(function (res, rej) { var tx = db.transaction('fonts', 'readwrite'); tx.objectStore('fonts').put(buf, key); tx.oncomplete = function () { res(true) }; tx.onerror = function () { rej(tx.error) } }) }) }
@@ -231,107 +215,76 @@ window.__ModuleLoader__.load({
     function saveFont(family, buf) { return idbPut(family, buf).catch(function () { return false }).then(function () { return addFontFace(family, buf) }) }
     function registerStoredFonts() { if (typeof window === 'undefined' || !window.indexedDB) return; idbAll().then(function (map) { Object.keys(map).forEach(function (fam) { try { addFontFace(fam, map[fam]) } catch (e) {} }) }).catch(function () {}) }
 
-    // ------------------------------------------------------------------ Store
     function createStore(read) { var snapshot = read(); var listeners = new Set(); return { get: function () { return snapshot }, subscribe: function (fn) { listeners.add(fn); return function () { listeners.delete(fn) } }, refresh: function () { snapshot = read(); listeners.forEach(function (fn) { try { fn() } catch (e) {} }) } } }
 
-    // ------------------------------------------------------------------ 文案
     var ZH = {
-      nav: '界面', title: 'hana界面', subtitle: '把 Hana 的配色、字体、纸质纹理与排版移植到 DSH。改动即时生效并保存在本机配置。',
-      sectionTheme: '主题配色', sectionFont: '字体', sectionLook: '外观质感', sectionAdvanced: '高级设置',
+      nav: '界面', title: 'hana界面', subtitle: 'Hana 外观为主，融合 Codex 行式设置。配色/字体/排版/纹理/落叶，改完即时生效并保存在本机。',
+      gTheme: '主题配色', gFont: '字体', gType: '阅读排版', gLook: '外观质感', gAdv: '高级设置',
       follow: '跟随 DSH 默认', modeLight: '浅色', modeDark: '深色',
       fontFollow: '跟随 DSH 默认', fontSerif: '衬线（EB Garamond / 思源宋体）', fontSans: '无衬线（Inter / 苹方）',
-      fontBody: '正文字体', fontBodyHint: '消息与界面文字。可选系统字体、上传字体或预设。',
-      fontCode: '代码字体', fontCodeHint: '代码块与等宽文本。', loadSystem: '系统字体', loading: '载入中…', upload: '上传字体',
-      fontUnsupported: '当前环境不支持字体枚举，可用内置列表或上传。', uploadFail: '字体上传失败',
-      paper: '纸质纹理', paperHint: '在浅色主题上叠加纸张颗粒；深色主题自动禁用。', paperStrength: '纹理强度',
-      leaves: '落叶浮层', leavesHint: '轻轻飘落的叶片装饰（跟随主题配色）。', leavesCount: '叶片数量',
-      advancedHint: '更细的排版与自定义 CSS，通常无需调整。',
-      chatWidth: '聊天内容宽度', chatWidthHint: '可选 640 / 720 / 800 或不限。',
-      bodySize: '正文字号', bodySizeHint: '0 表示跟随默认（约 14px）。', lineHeight: '行高', lineHeightHint: '0 表示跟随默认（约 1.7）。',
-      customCss: '自定义 CSS', customCssHint: '注入整页的 CSS，可微调任意细节。谨慎使用。',
-      reset: '恢复默认', followShort: '跟随', unlimited: '不限', px: 'px'
+      fontBody: '正文字体', fontBodyHint: '消息与界面文字。可选系统字体、上传字体或预设。', fontCode: '代码字体', fontCodeHint: '代码块与等宽文本。',
+      loadSystem: '系统字体', loading: '载入中…', upload: '上传字体', fontUnsupported: '当前环境不支持字体枚举，可用内置列表或上传。', uploadFail: '字体上传失败',
+      bodySize: '正文字号', bodySizeHint: '消息正文大小；0 跟随默认（约 14px）。', lineHeight: '行高', lineHeightHint: '越大越疏朗；0 跟随默认（约 1.7）。',
+      secondarySize: '次要文字字号', secondarySizeHint: '工具名、时间等小字；0 跟随默认。', blockGap: '段落间距', blockGapHint: '正文段落之间的间距；0 跟随默认。',
+      chatWidth: '聊天内容宽度', chatWidthHint: '消息列宽度。', followShort: '跟随', unlimited: '不限',
+      paper: '纸质纹理', paperHint: '浅色主题叠加纸张颗粒；深色主题自动禁用。', paperStrength: '纹理强度',
+      leaves: '落叶浮层', leavesHint: '飘落叶片装饰，颜色跟随主题；系统开启「减少动画」时改为静止散布。', leavesCount: '叶片数量',
+      advancedHint: '给进阶用户的兜底：直接用 CSS 微调任意细节，普通用户无需改动。',
+      customCss: '自定义 CSS', customCssHint: '注入整页的 CSS。', reset: '恢复默认', px: 'px'
     }
     var EN = {
-      nav: 'Interface', title: 'Hana Interface', subtitle: 'Port Hana themes, fonts, paper texture and typography into DSH. Changes apply instantly and save locally.',
-      sectionTheme: 'Theme', sectionFont: 'Fonts', sectionLook: 'Texture', sectionAdvanced: 'Advanced',
+      nav: 'Interface', title: 'Hana Interface', subtitle: 'Hana-first appearance with Codex-style rows. Colors, fonts, typography, texture, leaves — live and saved locally.',
+      gTheme: 'Theme', gFont: 'Fonts', gType: 'Reading typography', gLook: 'Texture', gAdv: 'Advanced',
       follow: 'Follow DSH default', modeLight: 'Light', modeDark: 'Dark',
       fontFollow: 'Follow DSH default', fontSerif: 'Serif (EB Garamond / Source Han Serif)', fontSans: 'Sans (Inter / PingFang)',
-      fontBody: 'Body font', fontBodyHint: 'Messages and UI text. Pick a system font, upload one, or use a preset.',
-      fontCode: 'Code font', fontCodeHint: 'Code blocks and monospace.', loadSystem: 'System fonts', loading: 'Loading…', upload: 'Upload',
-      fontUnsupported: 'Font enumeration unavailable here; use the built-in list or upload.', uploadFail: 'Font upload failed',
-      paper: 'Paper texture', paperHint: 'Overlay paper grain on light themes; disabled on dark themes.', paperStrength: 'Strength',
-      leaves: 'Falling leaves', leavesHint: 'Subtle drifting leaves (follows the theme palette).', leavesCount: 'Leaf count',
-      advancedHint: 'Finer typography and custom CSS. Usually no need to touch.',
-      chatWidth: 'Chat content width', chatWidthHint: '640 / 720 / 800 or unlimited.',
-      bodySize: 'Body font size', bodySizeHint: '0 follows default (~14px).', lineHeight: 'Line height', lineHeightHint: '0 follows default (~1.7).',
-      customCss: 'Custom CSS', customCssHint: 'CSS injected into the page for any fine-tuning. Use with care.',
-      reset: 'Reset', followShort: 'Follow', unlimited: 'Unlimited', px: 'px'
+      fontBody: 'Body font', fontBodyHint: 'Messages and UI text. Pick a system font, upload, or use a preset.', fontCode: 'Code font', fontCodeHint: 'Code blocks and monospace.',
+      loadSystem: 'System fonts', loading: 'Loading…', upload: 'Upload', fontUnsupported: 'Font enumeration unavailable here; use built-in list or upload.', uploadFail: 'Font upload failed',
+      bodySize: 'Body font size', bodySizeHint: 'Message text; 0 follows default (~14px).', lineHeight: 'Line height', lineHeightHint: 'More airy as it grows; 0 follows default (~1.7).',
+      secondarySize: 'Secondary text size', secondarySizeHint: 'Tool names, timestamps; 0 follows default.', blockGap: 'Paragraph gap', blockGapHint: 'Gap between paragraphs; 0 follows default.',
+      chatWidth: 'Chat content width', chatWidthHint: 'Width of the message column.', followShort: 'Follow', unlimited: 'Unlimited',
+      paper: 'Paper texture', paperHint: 'Paper grain on light themes; disabled on dark themes.', paperStrength: 'Strength',
+      leaves: 'Falling leaves', leavesHint: 'Drifting leaves tinted by the theme; becomes static when reduced motion is on.', leavesCount: 'Leaf count',
+      advancedHint: 'For power users: fine-tune anything with CSS. Most users can ignore this.',
+      customCss: 'Custom CSS', customCssHint: 'CSS injected into the page.', reset: 'Reset', px: 'px'
     }
 
-    // ------------------------------------------------------------------ 样式
     var S = {
       page: { maxWidth: 760, margin: '0 auto', padding: '4px 0 56px', display: 'flex', flexDirection: 'column', gap: 22, color: 'var(--dsw-alias-label-primary)', fontSize: 14, lineHeight: 1.6, fontFamily: 'inherit' },
-      h1: { margin: 0, fontSize: 20, fontWeight: 600 },
-      lead: { margin: '4px 0 0', color: 'var(--dsw-alias-label-tertiary)', fontSize: 13 },
-      group: { display: 'flex', flexDirection: 'column', gap: 8 },
-      groupLabel: { fontSize: 13, fontWeight: 600, color: 'var(--dsw-alias-label-secondary)' },
-      card: { border: '1px solid var(--dsw-alias-border-l2)', background: 'var(--dsw-alias-settings-card-fill, var(--dsw-alias-bg-layer-2))', borderRadius: 'var(--dsw-radius-lg, 12px)', padding: '6px 16px', display: 'flex', flexDirection: 'column' },
+      h1: { margin: 0, fontSize: 20, fontWeight: 600 }, lead: { margin: '4px 0 0', color: 'var(--dsw-alias-label-tertiary)', fontSize: 13 },
+      group: { display: 'flex', flexDirection: 'column', gap: 8 }, groupLabel: { fontSize: 13, fontWeight: 600, color: 'var(--dsw-alias-label-secondary)' },
+      card: { border: '1px solid var(--dsw-alias-border-l2)', background: 'var(--dsw-alias-settings-card-fill, var(--dsw-alias-bg-layer-2))', borderRadius: 'var(--dsw-radius-lg, 12px)', padding: '4px 16px', display: 'flex', flexDirection: 'column' },
       row: { display: 'flex', alignItems: 'center', gap: 16, justifyContent: 'space-between', padding: '13px 0', borderTop: '1px solid var(--dsw-alias-border-l1)' },
       rowFirst: { borderTop: 'none' },
-      rowText: { display: 'flex', flexDirection: 'column', gap: 3, minWidth: 0 },
-      rowTitle: { fontSize: 13, color: 'var(--dsw-alias-label-primary)' },
-      rowHint: { fontSize: 11, color: 'var(--dsw-alias-label-tertiary)', lineHeight: 1.5 },
+      rowText: { display: 'flex', flexDirection: 'column', gap: 3, minWidth: 0 }, rowTitle: { fontSize: 13, color: 'var(--dsw-alias-label-primary)' }, rowHint: { fontSize: 11, color: 'var(--dsw-alias-label-tertiary)', lineHeight: 1.5 },
       grid: { display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 10, padding: '10px 0' },
       themeCard: { display: 'flex', flexDirection: 'column', gap: 8, background: 'var(--dsw-alias-bg-layer-1)', border: '1px solid var(--dsw-alias-border-l2)', borderRadius: 'var(--dsw-radius-md, 10px)', padding: 8, cursor: 'pointer', textAlign: 'left' },
       themeCardOn: { borderColor: 'var(--dsw-alias-state-business-primary)', boxShadow: '0 0 0 1px var(--dsw-alias-state-business-primary)' },
       swatch: { display: 'flex', height: 22, borderRadius: 5, overflow: 'hidden', border: '1px solid var(--dsw-alias-border-l1)' },
-      themeName: { fontSize: 12, color: 'var(--dsw-alias-label-primary)', fontWeight: 500 },
-      themeMode: { fontSize: 11, color: 'var(--dsw-alias-label-tertiary)' },
+      themeName: { fontSize: 12, color: 'var(--dsw-alias-label-primary)', fontWeight: 500 }, themeMode: { fontSize: 11, color: 'var(--dsw-alias-label-tertiary)' },
       select: { background: 'var(--dsw-alias-bg-layer-1)', color: 'var(--dsw-alias-label-primary)', border: '1px solid var(--dsw-alias-border-l2)', borderRadius: 'var(--dsw-radius-md, 10px)', padding: '6px 10px', fontSize: 13, fontFamily: 'inherit', minWidth: 190, maxWidth: 260, cursor: 'pointer' },
-      num: { background: 'var(--dsw-alias-bg-layer-1)', color: 'var(--dsw-alias-label-primary)', border: '1px solid var(--dsw-alias-border-l2)', borderRadius: 'var(--dsw-radius-md, 10px)', padding: '6px 8px', fontSize: 13, width: 72, fontFamily: 'inherit' },
-      range: { width: 150, accentColor: 'var(--dsw-alias-state-business-primary)' },
-      rangeVal: { fontSize: 12, color: 'var(--dsw-alias-label-tertiary)', minWidth: 34, textAlign: 'right' },
-      btn: { background: 'var(--dsw-alias-bg-layer-1)', color: 'var(--dsw-alias-label-primary)', border: '1px solid var(--dsw-alias-border-l2)', borderRadius: 'var(--dsw-radius-md, 10px)', padding: '6px 10px', fontSize: 12, cursor: 'pointer', fontFamily: 'inherit' },
+      rangeWrap: { display: 'flex', alignItems: 'center', gap: 8 }, range: { width: 150, accentColor: 'var(--dsw-alias-state-business-primary)' }, rangeVal: { fontSize: 12, color: 'var(--dsw-alias-label-tertiary)', minWidth: 52, textAlign: 'right' },
+      btns: { display: 'flex', gap: 6 }, btn: { background: 'var(--dsw-alias-bg-layer-1)', color: 'var(--dsw-alias-label-primary)', border: '1px solid var(--dsw-alias-border-l2)', borderRadius: 'var(--dsw-radius-md, 10px)', padding: '6px 10px', fontSize: 12, cursor: 'pointer', fontFamily: 'inherit' },
       fileLabel: { display: 'inline-block', background: 'var(--dsw-alias-bg-layer-1)', color: 'var(--dsw-alias-label-primary)', border: '1px solid var(--dsw-alias-border-l2)', borderRadius: 'var(--dsw-radius-md, 10px)', padding: '6px 10px', fontSize: 12, cursor: 'pointer' },
-      fontRow: { display: 'flex', alignItems: 'flex-start', gap: 16, justifyContent: 'space-between', padding: '13px 0', borderTop: '1px solid var(--dsw-alias-border-l1)' },
-      fontRowText: { display: 'flex', flexDirection: 'column', gap: 3, minWidth: 0, paddingTop: 4 },
-      fontRowControl: { display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 6 },
-      fontBtns: { display: 'flex', gap: 6 },
-      softHint: { fontSize: 11, color: 'var(--dsw-alias-label-tertiary)', maxWidth: 260, textAlign: 'right' },
-      errText: { fontSize: 11, color: 'var(--dsw-alias-state-error-primary)', maxWidth: 260, textAlign: 'right' },
-      toggle: { width: 44, height: 24, borderRadius: 999, border: 'none', cursor: 'pointer', position: 'relative', background: 'var(--dsw-alias-border-l3)', transition: 'background .15s', flex: '0 0 auto' },
-      toggleOn: { background: 'var(--dsw-alias-state-business-primary)' },
-      knob: { position: 'absolute', top: 3, width: 18, height: 18, borderRadius: 999, background: '#fff', transition: 'left .15s', left: 3 },
-      knobOn: { left: 23 },
-      seg: { display: 'inline-flex', border: '1px solid var(--dsw-alias-border-l2)', borderRadius: 'var(--dsw-radius-md, 10px)', overflow: 'hidden' },
-      segBtn: { padding: '5px 11px', fontSize: 12, background: 'transparent', color: 'var(--dsw-alias-label-secondary)', border: 'none', cursor: 'pointer', fontFamily: 'inherit' },
-      segBtnOn: { background: 'var(--dsw-alias-bg-layer-1)', color: 'var(--dsw-alias-label-primary)' },
-      advToggle: { alignSelf: 'flex-start', background: 'transparent', border: 'none', color: 'var(--dsw-alias-label-secondary)', fontSize: 13, cursor: 'pointer', padding: '2px 0', display: 'flex', alignItems: 'center', gap: 6 },
+      fontRow: { display: 'flex', alignItems: 'flex-start', gap: 16, justifyContent: 'space-between', padding: '13px 0', borderTop: '1px solid var(--dsw-alias-border-l1)' }, fontRowText: { display: 'flex', flexDirection: 'column', gap: 3, minWidth: 0, paddingTop: 4 }, fontRowControl: { display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 6 },
+      softHint: { fontSize: 11, color: 'var(--dsw-alias-label-tertiary)', maxWidth: 260, textAlign: 'right' }, errText: { fontSize: 11, color: 'var(--dsw-alias-state-error-primary)', maxWidth: 260, textAlign: 'right' },
+      toggle: { width: 44, height: 24, borderRadius: 999, border: 'none', cursor: 'pointer', position: 'relative', background: 'var(--dsw-alias-border-l3)', transition: 'background .15s', flex: '0 0 auto' }, toggleOn: { background: 'var(--dsw-alias-state-business-primary)' },
+      knob: { position: 'absolute', top: 3, width: 18, height: 18, borderRadius: 999, background: '#fff', transition: 'left .15s', left: 3 }, knobOn: { left: 23 },
+      seg: { display: 'inline-flex', border: '1px solid var(--dsw-alias-border-l2)', borderRadius: 'var(--dsw-radius-md, 10px)', overflow: 'hidden' }, segBtn: { padding: '5px 11px', fontSize: 12, background: 'transparent', color: 'var(--dsw-alias-label-secondary)', border: 'none', cursor: 'pointer', fontFamily: 'inherit' }, segBtnOn: { background: 'var(--dsw-alias-bg-layer-1)', color: 'var(--dsw-alias-label-primary)' },
+      advToggle: { alignSelf: 'flex-start', background: 'transparent', border: 'none', color: 'var(--dsw-alias-label-secondary)', fontSize: 13, cursor: 'pointer', padding: '2px 0' },
       textarea: { width: '100%', boxSizing: 'border-box', minHeight: 110, resize: 'vertical', background: 'var(--dsw-alias-bg-layer-1)', color: 'var(--dsw-alias-label-primary)', border: '1px solid var(--dsw-alias-border-l2)', borderRadius: 'var(--dsw-radius-sm, 8px)', padding: 10, fontSize: 12, lineHeight: 1.55, fontFamily: '"SF Mono", Consolas, monospace' },
-      footer: { display: 'flex', justifyContent: 'flex-end' },
-      dangerBtn: { background: 'transparent', color: 'var(--dsw-alias-state-error-primary)', border: '1px solid var(--dsw-alias-border-l2)', borderRadius: 'var(--dsw-radius-md, 10px)', padding: '5px 12px', fontSize: 13, cursor: 'pointer', fontFamily: 'inherit' }
+      footer: { display: 'flex', justifyContent: 'flex-end' }, dangerBtn: { background: 'transparent', color: 'var(--dsw-alias-state-error-primary)', border: '1px solid var(--dsw-alias-border-l2)', borderRadius: 'var(--dsw-radius-md, 10px)', padding: '5px 12px', fontSize: 13, cursor: 'pointer', fontFamily: 'inherit' }
     }
 
-    // ---------------------------------------------------------------- 组件
     function Card(props) { return h('section', { style: S.card }, props.children) }
     function Group(props) { return h('div', { style: S.group }, props.label ? h('div', { style: S.groupLabel }, props.label) : null, h(Card, null, props.children)) }
-    function Row(props) {
-      var style = Object.assign({}, S.row, props.first ? S.rowFirst : null)
-      return h('div', { style: style },
-        h('div', { style: S.rowText }, h('div', { style: S.rowTitle }, props.title), props.hint ? h('div', { style: S.rowHint }, props.hint) : null),
-        h('div', null, props.children))
-    }
+    function Row(props) { return h('div', { style: Object.assign({}, S.row, props.first ? S.rowFirst : null) }, h('div', { style: S.rowText }, h('div', { style: S.rowTitle }, props.title), props.hint ? h('div', { style: S.rowHint }, props.hint) : null), h('div', null, props.children)) }
     function Toggle(props) { return h('button', { type: 'button', role: 'switch', 'aria-checked': props.on ? 'true' : 'false', style: Object.assign({}, S.toggle, props.on ? S.toggleOn : null), onClick: function () { props.onChange(!props.on) } }, h('span', { style: Object.assign({}, S.knob, props.on ? S.knobOn : null) })) }
     function Seg(props) { return h('div', { style: S.seg }, props.options.map(function (o) { return h('button', { key: o.value, type: 'button', style: Object.assign({}, S.segBtn, props.value === o.value ? S.segBtnOn : null), onClick: function () { props.onChange(o.value) } }, o.label) })) }
-    function Range(props) {
-      return h('div', { style: { display: 'flex', alignItems: 'center', gap: 8 } },
+    function SliderRow(props) {
+      var disp = (props.zeroIsFollow && Number(props.value) === 0) ? props.followLabel : (props.value + (props.suffix || ''))
+      return h('div', { style: S.rangeWrap },
         h('input', { type: 'range', min: props.min, max: props.max, step: props.step || 1, value: props.value, style: S.range, onChange: function (e) { props.onChange(Number(e.target.value)) } }),
-        h('span', { style: S.rangeVal }, props.value + (props.suffix || '')))
-    }
-    function NumberField(props) {
-      return h('div', { style: { display: 'flex', alignItems: 'center', gap: 6 } },
-        h('input', { type: 'number', min: props.min, max: props.max, step: props.step || 1, value: props.value, style: S.num, onChange: function (e) { var v = Number(e.target.value); if (isFinite(v)) props.onChange(v) } }),
-        props.unit ? h('span', { style: S.rowHint }, props.unit) : null)
+        h('span', { style: S.rangeVal }, disp))
     }
 
     function FontRow(props) {
@@ -341,16 +294,12 @@ window.__ModuleLoader__.load({
       function load() {
         if (typeof window === 'undefined' || typeof window.queryLocalFonts !== 'function') { setFonts({ status: 'unavailable', families: [] }); return }
         setFonts({ status: 'loading', families: fonts.families })
-        try {
-          window.queryLocalFonts().then(function (list) { var seen = {}; (list || []).forEach(function (f) { if (f && f.family) seen[f.family] = 1 }); setFonts({ status: 'ready', families: Object.keys(seen).sort() }) }).catch(function () { setFonts({ status: 'unavailable', families: [] }) })
-        } catch (e) { setFonts({ status: 'unavailable', families: [] }) }
+        try { window.queryLocalFonts().then(function (list) { var seen = {}; (list || []).forEach(function (f) { if (f && f.family) seen[f.family] = 1 }); setFonts({ status: 'ready', families: Object.keys(seen).sort() }) }).catch(function () { setFonts({ status: 'unavailable', families: [] }) }) } catch (e) { setFonts({ status: 'unavailable', families: [] }) }
       }
-      useEffect(function () { load() }, [])
       var curated = props.mode === 'code' ? CURATED_CODE : CURATED_UI
       var list = mergeUnique(fonts.families, curated)
       var value = props.value || ''
-      var hasValue = value === '' || value === 'serif' || value === 'sans' || list.indexOf(value) >= 0
-      if (!hasValue) list = [value].concat(list)
+      if (value && value !== 'serif' && value !== 'sans' && list.indexOf(value) < 0) list = [value].concat(list)
       function onUpload(e) {
         var file = e.target.files && e.target.files[0]; if (!file) return
         setErr('')
@@ -358,8 +307,7 @@ window.__ModuleLoader__.load({
         var reader = new FileReader()
         reader.onload = function () { saveFont(family, reader.result).then(function () { if (fonts.families.indexOf(family) < 0) setFonts({ status: fonts.status, families: fonts.families.concat([family]) }); props.onChange(family) }).catch(function () { setErr(t('uploadFail')) }) }
         reader.onerror = function () { setErr(t('uploadFail')) }
-        reader.readAsArrayBuffer(file)
-        e.target.value = ''
+        reader.readAsArrayBuffer(file); e.target.value = ''
       }
       var options = [h('option', { key: '__f', value: '' }, t('fontFollow'))]
       if (props.mode === 'ui') { options.push(h('option', { key: '__s', value: 'serif' }, t('fontSerif'))); options.push(h('option', { key: '__n', value: 'sans' }, t('fontSans'))) }
@@ -368,7 +316,7 @@ window.__ModuleLoader__.load({
         h('div', { style: S.fontRowText }, h('div', { style: S.rowTitle }, props.label), h('div', { style: S.rowHint }, props.hint)),
         h('div', { style: S.fontRowControl },
           h('select', { style: S.select, value: value, onChange: function (e) { props.onChange(e.target.value) } }, options),
-          h('div', { style: S.fontBtns },
+          h('div', { style: S.btns },
             h('button', { type: 'button', style: S.btn, onClick: load }, fonts.status === 'loading' ? t('loading') : t('loadSystem')),
             h('label', { style: S.fileLabel }, t('upload'), h('input', { type: 'file', accept: '.ttf,.otf,.woff,.woff2', style: { display: 'none' }, onChange: onUpload }))),
           err ? h('div', { style: S.errText }, err) : null,
@@ -383,11 +331,12 @@ window.__ModuleLoader__.load({
       var isEn = /^en/i.test((typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || '')
       var themeOptions = [{ id: 'follow', name: t('follow'), mode: '' }].concat(THEMES.map(function (th) { return { id: th.id, name: isEn ? th.en : th.zh, mode: th.mode === 'dark' ? t('modeDark') : t('modeLight'), palette: th.palette } }))
       var widthOptions = [{ value: 'follow', label: t('followShort') }, { value: '640', label: '640' }, { value: '720', label: '720' }, { value: '800', label: '800' }, { value: 'unlimited', label: t('unlimited') }]
+      function w(field) { return function (v) { actions.write(field, v) } }
 
       return h('div', { style: S.page },
         h('header', null, h('h1', { style: S.h1 }, t('title')), h('p', { style: S.lead }, t('subtitle'))),
 
-        h(Group, { label: t('sectionTheme') },
+        h(Group, { label: t('gTheme') },
           h('div', { style: S.grid }, themeOptions.map(function (opt) {
             var on = values.theme === opt.id
             return h('button', { key: opt.id, type: 'button', style: Object.assign({}, S.themeCard, on ? S.themeCardOn : null), onClick: function () { actions.setTheme(opt.id) } },
@@ -395,25 +344,29 @@ window.__ModuleLoader__.load({
               h('span', { style: S.themeName }, opt.name), opt.mode ? h('span', { style: S.themeMode }, opt.mode) : null)
           }))),
 
-        h(Group, { label: t('sectionFont') },
-          h(FontRow, { t: t, mode: 'ui', label: t('fontBody'), hint: t('fontBodyHint'), value: values.uiFont, onChange: function (v) { actions.write('uiFont', v) } }),
-          h(FontRow, { t: t, mode: 'code', label: t('fontCode'), hint: t('fontCodeHint'), value: values.codeFont, onChange: function (v) { actions.write('codeFont', v) } })),
+        h(Group, { label: t('gFont') },
+          h(FontRow, { t: t, mode: 'ui', label: t('fontBody'), hint: t('fontBodyHint'), value: values.uiFont, onChange: w('uiFont') }),
+          h(FontRow, { t: t, mode: 'code', label: t('fontCode'), hint: t('fontCodeHint'), value: values.codeFont, onChange: w('codeFont') })),
 
-        h(Group, { label: t('sectionLook') },
-          h(Row, { title: t('paper'), hint: t('paperHint'), first: true }, h(Toggle, { on: values.paperTexture, onChange: function (v) { actions.write('paperTexture', v) } })),
-          values.paperTexture ? h(Row, { title: t('paperStrength') }, h(Range, { min: 0, max: 100, step: 5, value: values.paperStrength, suffix: '%', onChange: function (v) { actions.write('paperStrength', v) } })) : null,
-          h(Row, { title: t('leaves'), hint: t('leavesHint') }, h(Toggle, { on: values.leaves, onChange: function (v) { actions.write('leaves', v) } })),
-          values.leaves ? h(Row, { title: t('leavesCount') }, h(Range, { min: 1, max: 30, step: 1, value: values.leavesCount, onChange: function (v) { actions.write('leavesCount', v) } })) : null),
+        h(Group, { label: t('gType') },
+          h(Row, { title: t('bodySize'), hint: t('bodySizeHint'), first: true }, h(SliderRow, { min: 0, max: 28, step: 1, value: values.bodySizePx, suffix: t('px'), zeroIsFollow: true, followLabel: t('followShort'), onChange: w('bodySizePx') })),
+          h(Row, { title: t('lineHeight'), hint: t('lineHeightHint') }, h(SliderRow, { min: 0, max: 2.4, step: 0.05, value: values.lineHeight, zeroIsFollow: true, followLabel: t('followShort'), onChange: w('lineHeight') })),
+          h(Row, { title: t('secondarySize'), hint: t('secondarySizeHint') }, h(SliderRow, { min: 0, max: 20, step: 1, value: values.secondaryPx, suffix: t('px'), zeroIsFollow: true, followLabel: t('followShort'), onChange: w('secondaryPx') })),
+          h(Row, { title: t('blockGap'), hint: t('blockGapHint') }, h(SliderRow, { min: 0, max: 40, step: 2, value: values.blockGapPx, suffix: t('px'), zeroIsFollow: true, followLabel: t('followShort'), onChange: w('blockGapPx') })),
+          h(Row, { title: t('chatWidth'), hint: t('chatWidthHint') }, h(Seg, { value: values.chatWidth, options: widthOptions, onChange: w('chatWidth') }))),
+
+        h(Group, { label: t('gLook') },
+          h(Row, { title: t('paper'), hint: t('paperHint'), first: true }, h(Toggle, { on: values.paperTexture, onChange: w('paperTexture') })),
+          values.paperTexture ? h(Row, { title: t('paperStrength') }, h(SliderRow, { min: 0, max: 100, step: 5, value: values.paperStrength, suffix: '%', onChange: w('paperStrength') })) : null,
+          h(Row, { title: t('leaves'), hint: t('leavesHint') }, h(Toggle, { on: values.leaves, onChange: w('leaves') })),
+          values.leaves ? h(Row, { title: t('leavesCount') }, h(SliderRow, { min: 1, max: 30, step: 1, value: values.leavesCount, onChange: w('leavesCount') })) : null),
 
         h('div', null,
-          h('button', { type: 'button', style: S.advToggle, onClick: function () { setAdv(!advOpen) } }, (advOpen ? '\u25be ' : '\u25b8 ') + t('sectionAdvanced')),
+          h('button', { type: 'button', style: S.advToggle, onClick: function () { setAdv(!advOpen) } }, (advOpen ? '\\u25be ' : '\\u25b8 ') + t('gAdv')),
           advOpen ? h('div', { style: { marginTop: 8 } },
             h('p', { style: S.lead }, t('advancedHint')),
             h(Group, null,
-              h(Row, { title: t('chatWidth'), hint: t('chatWidthHint'), first: true }, h(Seg, { value: values.chatWidth, options: widthOptions, onChange: function (v) { actions.write('chatWidth', v) } })),
-              h(Row, { title: t('bodySize'), hint: t('bodySizeHint') }, h(NumberField, { value: values.bodySizePx, min: 0, max: 28, unit: t('px'), onChange: function (v) { actions.write('bodySizePx', v) } })),
-              h(Row, { title: t('lineHeight'), hint: t('lineHeightHint') }, h(NumberField, { value: values.lineHeight, min: 0, max: 2.4, step: 0.05, onChange: function (v) { actions.write('lineHeight', v) } })),
-              h('div', { style: { padding: '13px 0', display: 'flex', flexDirection: 'column', gap: 6, borderTop: '1px solid var(--dsw-alias-border-l1)' } },
+              h('div', { style: { padding: '13px 0', display: 'flex', flexDirection: 'column', gap: 6 } },
                 h('div', { style: S.rowTitle }, t('customCss')),
                 h('div', { style: S.rowHint }, t('customCssHint')),
                 h('textarea', { style: S.textarea, value: values.customCss, spellCheck: false, onChange: function (e) { actions.write('customCss', e.target.value) } }))))
@@ -422,64 +375,35 @@ window.__ModuleLoader__.load({
         h('div', { style: S.footer }, h('button', { type: 'button', style: S.dangerBtn, onClick: function () { actions.resetAll() } }, t('reset'))))
     }
 
-    // ---------------------------------------------------------------- 装配
     function apply(ctx) {
       var scope = ctx.configForms.get(ENTRY_ID)
       var t = ctx.locale && typeof ctx.locale.bind === 'function' ? ctx.locale.bind(LOCALE_NS) : function (k) { return k }
-
       ctx.effect(function () { return ctx.locale.register(LOCALE_NS, { zh: ZH, en: EN }) }, 'dsh-hana-ui: dictionaries')
-
       function readSnapshot() { var snap = scope.getSnapshot(); return { values: normalize(snap && snap.value), status: snap && snap.status } }
       var store = createStore(readSnapshot)
-
       function sync() {
-        var snap = scope.getSnapshot()
-        var values = normalize(snap && snap.value)
-        try { ctx.theme.overrideTokens(OVERRIDE_SOURCE, buildTokens(values)) } catch (e) { console.warn('[dsh-hana-ui] token override failed', e) }
-        try { applyPaper(values) } catch (e) { console.warn('[dsh-hana-ui] paper failed', e) }
-        try { applyLeaves(values) } catch (e) { console.warn('[dsh-hana-ui] leaves failed', e) }
-        try { applyCustomCss(values) } catch (e) { console.warn('[dsh-hana-ui] custom css failed', e) }
+        var snap = scope.getSnapshot(); var values = normalize(snap && snap.value)
+        try { ctx.theme.overrideTokens(OVERRIDE_SOURCE, buildTokens(values)) } catch (e) { console.warn('[dsh-hana-ui] tokens', e) }
+        try { applyPaper(values) } catch (e) { console.warn('[dsh-hana-ui] paper', e) }
+        try { applyLeaves(values) } catch (e) { console.warn('[dsh-hana-ui] leaves', e) }
+        try { applyCustomCss(values) } catch (e) { console.warn('[dsh-hana-ui] css', e) }
         store.refresh()
       }
-
-      ctx.effect(function () { sync(); return scope.subscribe(sync) }, 'dsh-hana-ui: token overrides')
+      ctx.effect(function () { sync(); return scope.subscribe(sync) }, 'dsh-hana-ui: tokens')
       ctx.effect(function () { return ctx.on('theme/change', function () { sync() }) }, 'dsh-hana-ui: theme change')
       ctx.effect(function () { registerStoredFonts() }, 'dsh-hana-ui: stored fonts')
-      ctx.effect(function () {
-        return function () {
-          try {
-            var el = document.getElementById ? document.getElementById(LEAVES_ID) : null
-            if (el && el.remove) el.remove()
-            ;[PAPER_STYLE_ID, LEAVES_STYLE_ID, CUSTOM_STYLE_ID].forEach(function (id) { var s = document.querySelector('style[data-plugin-css="' + id + '"]'); if (s && s.remove) s.remove() })
-            if (document.body) document.body.removeAttribute('data-hana-ui-paper')
-          } catch (e) {}
-        }
-      }, 'dsh-hana-ui: cleanup')
-
+      ctx.effect(function () { return function () { try { var el = document.getElementById ? document.getElementById(LEAVES_ID) : null; if (el && el.remove) el.remove(); [PAPER_STYLE_ID, LEAVES_STYLE_ID, CUSTOM_STYLE_ID].forEach(function (id) { var s = document.querySelector('style[data-plugin-css="' + id + '"]'); if (s && s.remove) s.remove() }); if (document.body) document.body.removeAttribute('data-hana-ui-paper') } catch (e) {} } }, 'dsh-hana-ui: cleanup')
       var actions = {
-        write: async function (field, value) {
-          if (value === '' || value === null || value === undefined) { if (typeof scope.unset === 'function') return await scope.unset(field); return await scope.set(field, '') }
-          return await scope.set(field, value)
-        },
+        write: async function (field, value) { if (value === '' || value === null || value === undefined) { if (typeof scope.unset === 'function') return await scope.unset(field); return await scope.set(field, '') } return await scope.set(field, value) },
         setTheme: function (id) { return actions.write('theme', id) },
-        resetAll: async function () {
-          if (typeof scope.mutate === 'function') return await scope.mutate(VALID_FIELDS.map(function (f) { return { op: 'unset', path: [f] } }))
-          for (var i = 0; i < VALID_FIELDS.length; i += 1) { if (typeof scope.unset === 'function') await scope.unset(VALID_FIELDS[i]); else await scope.set(VALID_FIELDS[i], '') }
-        }
+        resetAll: async function () { if (typeof scope.mutate === 'function') return await scope.mutate(VALID_FIELDS.map(function (f) { return { op: 'unset', path: [f] } })); for (var i = 0; i < VALID_FIELDS.length; i += 1) { if (typeof scope.unset === 'function') await scope.unset(VALID_FIELDS[i]); else await scope.set(VALID_FIELDS[i], '') } }
       }
-
-      ctx.effect(function () {
-        return ctx.configForms.whileServed([ENTRY_ID], function () {
-          return ctx.slots.inject('settings.section', function () {
-            return ctx.slots.register({ name: 'settings.section', id: 'hana-ui', order: 13, label: function () { return t('nav') }, locale: LOCALE_NS, inject: function () { return { store: store, actions: actions, t: t } } }, Page)
-          })
-        })
-      }, 'dsh-hana-ui: settings page')
+      ctx.effect(function () { return ctx.configForms.whileServed([ENTRY_ID], function () { return ctx.slots.inject('settings.section', function () { return ctx.slots.register({ name: 'settings.section', id: 'hana-ui', order: 13, label: function () { return t('nav') }, locale: LOCALE_NS, inject: function () { return { store: store, actions: actions, t: t } } }, Page) }) }) }, 'dsh-hana-ui: settings page')
     }
 
     exports.apply = apply
     exports.inject = ['slots', 'locale', 'theme', 'configForms']
-    exports.__internals = { THEMES: THEMES, ENTRY_ID: ENTRY_ID, buildTokens: buildTokens, normalize: normalize, paletteToTokens: paletteToTokens, shade: shade, resolvedMode: resolvedMode, ZH: ZH, EN: EN, applyLeaves: applyLeaves, mergeUnique: mergeUnique }
+    exports.__internals = { THEMES: THEMES, ENTRY_ID: ENTRY_ID, buildTokens: buildTokens, normalize: normalize, paletteToTokens: paletteToTokens, shade: shade, resolvedMode: resolvedMode, prefersReducedMotion: prefersReducedMotion, ZH: ZH, EN: EN, applyLeaves: applyLeaves, mergeUnique: mergeUnique }
     return module.exports
   }
 })

@@ -33,6 +33,10 @@ export const Config = Schema.object({
   bodySizePx: Schema.number().default(0).volatile(),
   /** 行高（0 = 跟随默认） */
   lineHeight: Schema.number().default(0).volatile(),
+  /** 次要文字字号 px（0 = 跟随默认） */
+  secondaryPx: Schema.number().default(0).volatile(),
+  /** 段落间距 px（0 = 跟随默认） */
+  blockGapPx: Schema.number().default(0).volatile(),
   /** 自定义 CSS（高级） */
   customCss: Schema.string().default('').volatile(),
 })
