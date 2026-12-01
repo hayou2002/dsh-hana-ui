@@ -53,5 +53,13 @@
     "appearance",
     "hana"
   ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hayou2002/dsh-hana-ui.git"
+  },
+  "homepage": "https://github.com/hayou2002/dsh-hana-ui#readme",
+  "bugs": {
+    "url": "https://github.com/hayou2002/dsh-hana-ui/issues"
+  },
   "license": "MIT"
 }
