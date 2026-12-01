@@ -1,8 +1,10 @@
+![hana 界面：把 Hana 的暖纸、字体与排版搬进 DSH](assets/readme/hero.svg)
+
 # hana界面（dsh-hana-ui）
 
 把 [HanaAgent / OpenHanako](https://github.com/liliMozi/openhanako) 的**界面设置**移植到 DeepSeek Harness（DSH）：Hana 的暖纸 / 青夜 / 珊瑚等 **11 套主题**、阅读字体、纸质纹理、聊天宽度与正文字号，全部装进 DSH 的「设置 → 界面」里，改动即时生效。
 
-![主题预览](docs/preview.png)
+![主题预览：暖纸 / 青夜 / 珊瑚 / 青草香四套代表色板](assets/screenshots/themes.png)
 
 ## 功能
 
@@ -16,17 +18,10 @@ Hana 里 Electron 专有的项（硬件加速、会话列表单行、语音快�
 
 ## 安装
 
-桌面版（Electron 托管 profile）：
+面向 DSH **桌面版**。桌面 profile 由 Electron 应用独占管理，CLI 的 `dsh plugin --profile desktop ...` 会被拒绝，用下面任一种方式接入：
 
-```sh
-dsh plugin --profile desktop add "link:D:/path/to/dsh-hana-ui"
-```
-
-或从 GitHub 安装（发布后）：
-
-```sh
-dsh plugin --profile desktop add "github:<your-name>/dsh-hana-ui"
-```
+1. **插件页（推荐）**：侧栏「插件」→ 安装本地插件，选择本仓库目录，重启 DSH。
+2. **profile 清单**：在 `%USERPROFILE%\.dsh\profiles\desktop\package.json` 的 `dependencies` 加 `"dsh-hana-ui": "link:<本目录>"`，把 `"dsh-hana-ui"` 加入 `dsh.profile.bundles`，在 profile 目录执行 `pnpm install`，重启 DSH。
 
 安装后在「设置 → 界面」里出现 **hana界面** 分区；也可在「设置 → 插件」里看到本插件。**安装/升级后需重启 DSH**。
 
@@ -44,6 +39,12 @@ node --test test/verify.mjs    # 14 项自测
 - 浏览器半 `client.js`：主题 / 字体 / 纸质纹理 / 排版覆盖引擎 + 设置面板（`settings.section`）。
 
 DSH 客户端插件是 lazy-CJS：顶层只注册 factory，平铺导出 `apply`/`inject`，样式表自打 `data-plugin`。
+
+## 相关插件
+
+- [dsh-hana](https://github.com/hayou2002/dsh-hana) · hana 经验与记忆
+- [dsh-hana-cards](https://github.com/hayou2002/dsh-hana-cards) · hana 卡片
+- [dsh-hana-media](https://github.com/hayou2002/dsh-hana-media) · hana 多媒体
 
 ## License
 

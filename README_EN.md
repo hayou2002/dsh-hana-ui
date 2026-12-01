@@ -1,8 +1,10 @@
+![Hana Interface: Hana's warm paper, fonts and typography inside DSH](assets/readme/hero.svg)
+
 # Hana Interface (dsh-hana-ui)
 
 Port [HanaAgent / OpenHanako](https://github.com/liliMozi/openhanako)'s **Interface settings** into DeepSeek Harness (DSH): Hana's **11 themes** (Warm Paper / Midnight / Coral …), reading fonts, paper texture, chat width and body font size — all inside DSH's *Settings → Interface*, applied instantly.
 
-![Theme preview](docs/preview.png)
+![Theme preview: Warm Paper / Midnight / Coral / Grass Aroma](assets/screenshots/themes.png)
 
 ## Features
 
@@ -16,11 +18,10 @@ Electron-only items from Hana (hardware acceleration, single-line session list, 
 
 ## Install
 
-```sh
-dsh plugin --profile desktop add "link:D:/path/to/dsh-hana-ui"
-# or, after publishing:
-dsh plugin --profile desktop add "github:<your-name>/dsh-hana-ui"
-```
+This is a **desktop app plugin**. The desktop profile is owned by the Electron app, so `dsh plugin --profile desktop ...` refuses to touch it. Either:
+
+1. **Plugins page (recommended)** — install a local plugin and pick this directory, then restart DSH.
+2. **Profile manifest** — add `"dsh-hana-ui": "link:<this-dir>"` to the desktop profile `package.json` dependencies, add `"dsh-hana-ui"` to `dsh.profile.bundles`, run `pnpm install` in the profile directory, restart DSH.
 
 After installing you'll see the **Hana Interface** section under *Settings → Interface*. **Restart DSH** after install/upgrade.
 
